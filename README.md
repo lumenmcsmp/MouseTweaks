@@ -27,3 +27,11 @@ xvfb-run ./gradlew -p fabric runClientGametest
 Mouse Tweaks should work with everything based on `AbstractContainerScreen`. If your GUI isn't based
 on `AbstractContainerScreen`, or if you want to provide additional compatibility, take a look
 at `src/main/java/yalter/mousetweaks/api/`.
+
+## Fork additions (LeivurGargiulo, 2.31.1)
+
+- **Shift-drag from a container skips the hotbar**: items go to the inventory rows only (toggle in the options screen).
+- **Ctrl+Shift+Q** over an item drops every stack of the same item on that side (your inventory, or the container).
+- **No dropping emeralds in the trade menu** (toggle in the options screen).
+
+Fork of [YaLTeR/MouseTweaks](https://github.com/YaLTeR/MouseTweaks) (BSD-3-Clause). Fabric 26.3 build only.

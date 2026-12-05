@@ -5,7 +5,8 @@
   "name": "Mouse Tweaks",
   "description": "${modDescription}",
   "authors": [
-    "Ivan Molodetskikh (YaLTeR)"
+    "Ivan Molodetskikh (YaLTeR)",
+    "LeivurGargiulo"
   ],
   "contributors": [
     "mezz",

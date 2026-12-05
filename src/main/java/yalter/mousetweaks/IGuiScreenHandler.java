@@ -20,4 +20,9 @@ public interface IGuiScreenHandler {
     boolean isCraftingOutput(Slot slot);
 
     boolean isIgnored(Slot slot);
+
+    /** Drops the whole stack in the slot (Ctrl+Q). Returns false if this handler cannot. */
+    default boolean dropSlot(Slot slot) {
+        return false;
+    }
 }

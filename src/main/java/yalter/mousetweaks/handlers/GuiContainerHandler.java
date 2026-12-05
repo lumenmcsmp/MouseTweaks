@@ -66,6 +66,12 @@ public class GuiContainerHandler implements IGuiScreenHandler {
     }
 
     @Override
+    public boolean dropSlot(Slot slot) {
+        screenAccessor.mousetweaks$invokeSlotClicked(slot, slot.index, 1, ContainerInput.THROW);
+        return true;
+    }
+
+    @Override
     public boolean isCraftingOutput(Slot slot) {
         return (slot instanceof ResultSlot
                 || slot instanceof FurnaceResultSlot

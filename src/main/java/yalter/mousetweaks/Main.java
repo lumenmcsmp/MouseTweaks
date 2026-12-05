@@ -132,6 +132,103 @@ public class Main {
     }
 
     /**
+     * Shift-click used while dragging. With "skip hotbar" on, items coming out of a container go to the player's
+     * inventory rows only (partial stacks first, then empty slots) instead of vanilla quick-move, which fills the
+     * hotbar first. Anything that does not fit goes back to where it came from.
+     */
+    private static void shiftMove(Slot source) {
+        if (!config.ignoreHotbarOnDragMove || !skipHotbarMove(source))
+            handler.clickSlot(source, MouseButton.LEFT, true);
+    }
+
+    private static boolean skipHotbarMove(Slot source) {
+        var inv = mc.player.getInventory();
+        ItemStack stack = source.getItem();
+        if (source.container == inv || stack.isEmpty() || handler.isCraftingOutput(source)
+                || !source.mayPickup(mc.player) || !mc.player.containerMenu.getCarried().isEmpty())
+            return false;
+
+        List<Slot> rows = new ArrayList<>();
+        List<Planning.Cell<ItemStack>> cells = new ArrayList<>();
+        boolean hasHotbar = false;
+        for (Slot s : handler.getSlots()) {
+            if (s.container != inv || handler.isIgnored(s))
+                continue;
+            int c = s.getContainerSlot();
+            if (c >= 0 && c < 9) hasHotbar = true;
+            if (c < 9 || c >= 36 || !s.mayPlace(stack))
+                continue;
+            rows.add(s);
+            ItemStack in = s.getItem();
+            cells.add(new Planning.Cell<>(in.isEmpty() ? null : in, in.getCount(), s.getMaxStackSize(in.isEmpty() ? stack : in)));
+        }
+        // Not a menu with the hotbar on screen: vanilla behaviour already avoids nothing, leave it alone.
+        if (!hasHotbar || rows.isEmpty())
+            return false;
+
+        List<Integer> plan = Planning.fillPlan(stack, stack.getCount(), cells, ItemStack::isSameItemSameComponents);
+        if (plan.isEmpty())
+            return true; // no room outside the hotbar: do nothing rather than fall back to filling it
+
+        handler.clickSlot(source, MouseButton.LEFT, false); // pick the whole stack up
+        for (int i : plan) {
+            if (mc.player.containerMenu.getCarried().isEmpty())
+                break;
+            Slot target = rows.get(i);
+            ItemStack in = target.getItem();
+            ItemStack carried = mc.player.containerMenu.getCarried();
+            if (!in.isEmpty() && (!ItemStack.isSameItemSameComponents(in, carried) || in.getCount() >= target.getMaxStackSize(in)))
+                continue; // changed under us: never swap
+            handler.clickSlot(target, MouseButton.LEFT, false);
+        }
+        if (!mc.player.containerMenu.getCarried().isEmpty())
+            handler.clickSlot(source, MouseButton.LEFT, false); // put the rest back
+        return true;
+    }
+
+    /**
+     * Ctrl+Shift+Q over a slot: drops every stack of the same item on the same side (player inventory or container).
+     * Emeralds are skipped in a trade menu when the emerald-drop block is on.
+     */
+    public static boolean onKeyPressed(Screen screen, net.minecraft.client.input.KeyEvent event) {
+        updateScreen(screen);
+        if (handler == null || mc.player == null || !mc.options.keyDrop.matches(event))
+            return false;
+        if (!(mc.hasControlDown() && mc.hasShiftDown()))
+            return false;
+
+        Slot hovered = handler.getSlotUnderMouse(mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth(),
+                mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight());
+        if (hovered == null || hovered.getItem().isEmpty() || handler.isIgnored(hovered) || handler.isCraftingOutput(hovered))
+            return false;
+        if (!mc.player.containerMenu.getCarried().isEmpty())
+            return true; // swallow the key, but do nothing while carrying something
+
+        var inv = mc.player.getInventory();
+        boolean playerSide = hovered.container == inv;
+        List<Slot> side = new ArrayList<>();
+        List<Planning.Cell<ItemStack>> cells = new ArrayList<>();
+        int hoveredIndex = -1;
+        for (Slot s : handler.getSlots()) {
+            if (handler.isIgnored(s) || handler.isCraftingOutput(s) || (s.container == inv) != playerSide || !s.isActive())
+                continue;
+            if (s == hovered) hoveredIndex = side.size();
+            side.add(s);
+            ItemStack in = s.getItem();
+            cells.add(new Planning.Cell<>(in.isEmpty() ? null : in, in.getCount(), in.getMaxStackSize()));
+        }
+        if (config.blockEmeraldDropInTrade && TradeGuard.isTradeMenu(mc.player.containerMenu) && hovered.getItem().is(net.minecraft.world.item.Items.EMERALD))
+            return true;
+
+        for (int i : Planning.sameKind(cells, hoveredIndex, ItemStack::isSameItemSameComponents)) {
+            Slot s = side.get(i);
+            if (s.mayPickup(mc.player))
+                handler.dropSlot(s);
+        }
+        return true;
+    }
+
+    /**
      * Clicks a slot as RMB tweak.
      *
      * @param slot         The slot.
@@ -252,7 +349,7 @@ public class Main {
                     return false;
 
                 // Shift-left click the newly selected slot.
-                handler.clickSlot(selectedSlot, MouseButton.LEFT, true);
+                shiftMove(selectedSlot);
             } else {
                 // (Shift-)LMB drag with item.
                 if (!config.lmbTweakWithItem)
@@ -264,7 +361,7 @@ public class Main {
 
                 if (shiftIsDown) {
                     // If shift is down, just shift-click on the slot, and the items get moved to the other inventory.
-                    handler.clickSlot(selectedSlot, MouseButton.LEFT, true);
+                    shiftMove(selectedSlot);
                 } else {
                     // If shift is not down, we need to merge the item stack on the mouse with the one in the slot.
                     // However, if the slot stack contains more items than can still fit on mouse, clicking on it will

@@ -2,6 +2,7 @@ package yalter.mousetweaks.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import yalter.mousetweaks.Main;
 import yalter.mousetweaks.MouseButton;
@@ -12,6 +13,8 @@ public class MouseTweaksFabric implements ClientModInitializer {
         Main.initialize();
 
         ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            ScreenKeyboardEvents.allowKeyPress(screen).register((_screen, event) -> !Main.onKeyPressed(screen, event));
+
             ScreenMouseEvents.allowMouseClick(screen).register((_screen, context) -> {
                 MouseButton button = MouseButton.fromEventButton(context.button());
                 if (button != null)
