@@ -11,6 +11,7 @@ public class Constants {
     static final String CONFIG_WHEEL_SCROLL_DIRECTION = "WheelScrollDirection";
     static final String CONFIG_DEBUG = "Debug";
     static final String CONFIG_IGNORE_HOTBAR_DRAG = "IgnoreHotbarOnDragMove";
+    static final String CONFIG_IGNORE_HOTBAR_CLICK = "IgnoreHotbarOnShiftClick";
     static final String CONFIG_BLOCK_EMERALD_DROP = "BlockEmeraldDropInTrade";
     static final String CONFIG_SCROLL_ITEM_SCALING = "ScrollItemScaling";
 }

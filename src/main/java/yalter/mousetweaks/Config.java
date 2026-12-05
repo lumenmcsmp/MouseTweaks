@@ -15,6 +15,7 @@ public class Config {
     public WheelScrollDirection wheelScrollDirection = WheelScrollDirection.NORMAL;
     public ScrollItemScaling scrollItemScaling = ScrollItemScaling.PROPORTIONAL;
     public boolean ignoreHotbarOnDragMove = true;
+    public boolean ignoreHotbarOnShiftClick = true;
     public boolean blockEmeraldDropInTrade = true;
     public static boolean debug = false;
 
@@ -53,6 +54,7 @@ public class Config {
                         0));
         scrollItemScaling = ScrollItemScaling.fromId(parseIntOrDefault(properties.getProperty(Constants.CONFIG_SCROLL_ITEM_SCALING), 0));
         ignoreHotbarOnDragMove = parseIntOrDefault(properties.getProperty(Constants.CONFIG_IGNORE_HOTBAR_DRAG), 1) != 0;
+        ignoreHotbarOnShiftClick = parseIntOrDefault(properties.getProperty(Constants.CONFIG_IGNORE_HOTBAR_CLICK), 1) != 0;
         blockEmeraldDropInTrade = parseIntOrDefault(properties.getProperty(Constants.CONFIG_BLOCK_EMERALD_DROP), 1) != 0;
         debug = parseIntOrDefault(properties.getProperty(Constants.CONFIG_DEBUG), 0) != 0;
     }
@@ -85,6 +87,7 @@ public class Config {
                     String.valueOf(wheelScrollDirection.ordinal()));
             writeString(configWriter, Constants.CONFIG_SCROLL_ITEM_SCALING, String.valueOf(scrollItemScaling.ordinal()));
             writeBoolean(configWriter, Constants.CONFIG_IGNORE_HOTBAR_DRAG, ignoreHotbarOnDragMove);
+            writeBoolean(configWriter, Constants.CONFIG_IGNORE_HOTBAR_CLICK, ignoreHotbarOnShiftClick);
             writeBoolean(configWriter, Constants.CONFIG_BLOCK_EMERALD_DROP, blockEmeraldDropInTrade);
             writeBoolean(configWriter, Constants.CONFIG_DEBUG, debug);
 
@@ -115,6 +118,7 @@ public class Config {
         defaultValues.setProperty(Constants.CONFIG_WHEEL_SCROLL_DIRECTION, "0");
         defaultValues.setProperty(Constants.CONFIG_SCROLL_ITEM_SCALING, "0");
         defaultValues.setProperty(Constants.CONFIG_IGNORE_HOTBAR_DRAG, "1");
+        defaultValues.setProperty(Constants.CONFIG_IGNORE_HOTBAR_CLICK, "1");
         defaultValues.setProperty(Constants.CONFIG_BLOCK_EMERALD_DROP, "1");
         defaultValues.setProperty(Constants.CONFIG_DEBUG, "0");
     }

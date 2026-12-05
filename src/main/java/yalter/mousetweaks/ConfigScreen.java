@@ -67,8 +67,12 @@ public class ConfigScreen extends Screen {
                                 Component.literal("Scroll Scaling"), (button, value) -> Main.config.scrollItemScaling = value));
 
         this.addRenderableWidget(CycleButton.onOffBuilder(Main.config.ignoreHotbarOnDragMove)
-                .create(this.width / 2 - 155, this.height / 6 + 24 * 5, 310, 20,
-                        Component.literal("Shift-Drag From Container Skips Hotbar"), (button, value) -> Main.config.ignoreHotbarOnDragMove = value));
+                .create(this.width / 2 - 155, this.height / 6 + 24 * 5, 150, 20,
+                        Component.literal("Shift-Drag Skips Hotbar"), (button, value) -> Main.config.ignoreHotbarOnDragMove = value));
+
+        this.addRenderableWidget(CycleButton.onOffBuilder(Main.config.ignoreHotbarOnShiftClick)
+                .create(this.width / 2 + 5, this.height / 6 + 24 * 5, 150, 20,
+                        Component.literal("Shift-Click Skips Hotbar"), (button, value) -> Main.config.ignoreHotbarOnShiftClick = value));
 
         this.addRenderableWidget(CycleButton.onOffBuilder(Main.config.blockEmeraldDropInTrade)
                 .create(this.width / 2 - 155, this.height / 6 + 24 * 6, 310, 20,

@@ -137,8 +137,38 @@ public class Main {
      * hotbar first. Anything that does not fit goes back to where it came from.
      */
     private static void shiftMove(Slot source) {
-        if (!config.ignoreHotbarOnDragMove || !skipHotbarMove(source))
+        if (config.ignoreHotbarOnDragMove && skipHotbarMove(source))
+            return;
+        bypassShiftClick = true; // plain vanilla shift-click, not the one-click interception below
+        try {
             handler.clickSlot(source, MouseButton.LEFT, true);
+        } finally {
+            bypassShiftClick = false;
+        }
+    }
+
+    private static boolean bypassShiftClick = false;
+
+    /**
+     * A plain shift-click (called from the container-input mixin) on a container slot: with the option on, the items go
+     * to the inventory rows only. Returns true when it handled the click, so vanilla must not run.
+     */
+    public static boolean interceptShiftClick(int slotIndex) {
+        if (!config.ignoreHotbarOnShiftClick || bypassShiftClick || mc == null || mc.player == null || handler == null
+                || !(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>))
+            return false;
+        var menu = mc.player.containerMenu;
+        if (slotIndex < 0 || slotIndex >= menu.slots.size())
+            return false;
+        Slot slot = menu.slots.get(slotIndex);
+        if (!handler.getSlots().contains(slot))
+            return false;
+        bypassShiftClick = true;
+        try {
+            return skipHotbarMove(slot);
+        } finally {
+            bypassShiftClick = false;
+        }
     }
 
     private static boolean skipHotbarMove(Slot source) {

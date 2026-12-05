@@ -16,4 +16,12 @@ public class MultiPlayerGameModeMixin {
         if (player.containerMenu.containerId == containerId && TradeGuard.blocksClick(player.containerMenu, slot, input))
             ci.cancel();
     }
+
+    /** Plain shift-click out of a container: optionally keeps the items off the hotbar. */
+    @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
+    private void mousetweaks$shiftClickSkipsHotbar(int containerId, int slot, int button, ContainerInput input, Player player, CallbackInfo ci) {
+        if (input == ContainerInput.QUICK_MOVE && player.containerMenu.containerId == containerId
+                && yalter.mousetweaks.Main.interceptShiftClick(slot))
+            ci.cancel();
+    }
 }
