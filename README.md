@@ -28,7 +28,7 @@ Mouse Tweaks should work with everything based on `AbstractContainerScreen`. If 
 on `AbstractContainerScreen`, or if you want to provide additional compatibility, take a look
 at `src/main/java/yalter/mousetweaks/api/`.
 
-## Fork additions (LeivurGargiulo, 2.32.0)
+## Fork additions (LumenMC, 2.32.0)
 
 - **Shift-drag from a container skips the hotbar**: items go to the inventory rows only (toggle in the options screen).
 - **Shift-click from a container skips the hotbar** too: items go to the inventory rows only, nothing is lost if they do not fit (toggle in the options screen).
