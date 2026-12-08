@@ -5,9 +5,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import yalter.mousetweaks.api.IMTModGuiContainer3Ex;
 import yalter.mousetweaks.handlers.GuiContainerCreativeHandler;
 import yalter.mousetweaks.handlers.GuiContainerHandler;
@@ -137,24 +140,23 @@ public class Main {
      * hotbar first. Anything that does not fit goes back to where it came from.
      */
     private static void shiftMove(Slot source) {
+        if (isWindowButton(source.getItem()))
+            return; // dragging across a window button must not press it
         if (config.ignoreHotbarOnDragMove && skipHotbarMove(source))
             return;
-        bypassShiftClick = true; // plain vanilla shift-click, not the one-click interception below
-        try {
-            handler.clickSlot(source, MouseButton.LEFT, true);
-        } finally {
-            bypassShiftClick = false;
-        }
+        handler.clickSlot(source, MouseButton.LEFT, true); // not a mouse click, so never intercepted below
     }
 
-    private static boolean bypassShiftClick = false;
+    /** Set by the screen mixin while the user's mouse click is being processed. */
+    public static final Rules.UserClick userClick = new Rules.UserClick();
 
     /**
      * A plain shift-click (called from the container-input mixin) on a container slot: with the option on, the items go
-     * to the inventory rows only. Returns true when it handled the click, so vanilla must not run.
+     * to the inventory rows only. Returns true when it handled the click, so vanilla must not run. Inputs that do not
+     * come from the user's mouse are never touched.
      */
     public static boolean interceptShiftClick(int slotIndex) {
-        if (!config.ignoreHotbarOnShiftClick || bypassShiftClick || mc == null || mc.player == null || handler == null
+        if (!userClick.consume(slotIndex) || !config.ignoreHotbarOnShiftClick || mc == null || mc.player == null || handler == null
                 || !(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>))
             return false;
         var menu = mc.player.containerMenu;
@@ -163,17 +165,14 @@ public class Main {
         Slot slot = menu.slots.get(slotIndex);
         if (!handler.getSlots().contains(slot))
             return false;
-        bypassShiftClick = true;
-        try {
-            return skipHotbarMove(slot);
-        } finally {
-            bypassShiftClick = false;
-        }
+        return skipHotbarMove(slot);
     }
 
     private static boolean skipHotbarMove(Slot source) {
         var inv = mc.player.getInventory();
         ItemStack stack = source.getItem();
+        if (Rules.isStationMenu(mc.player.containerMenu.getClass()) || isWindowButton(stack))
+            return false;
         // A slot that refuses its own item is an output (stonecutter, anvil, smithing...): vanilla shift-click crafts the
         // whole batch there, and a leftover could not be put back.
         if (source.container == inv || stack.isEmpty() || handler.isCraftingOutput(source) || !source.mayPlace(stack)
@@ -220,6 +219,7 @@ public class Main {
 
     /**
      * Ctrl+Shift+Q over a slot: drops every stack of the same item on the same side (player inventory or container).
+     * Worn armor, the offhand and window buttons (with the rest of their row) are never dropped.
      * Emeralds are skipped in a trade menu when the emerald-drop block is on.
      */
     public static boolean onKeyPressed(Screen screen, net.minecraft.client.input.KeyEvent event) {
@@ -241,8 +241,12 @@ public class Main {
         List<Slot> side = new ArrayList<>();
         List<Planning.Cell<ItemStack>> cells = new ArrayList<>();
         int hoveredIndex = -1;
+        List<Rules.DropSlot> all = handler.getSlots().stream().map(Main::dropSlotInfo).toList();
+        if (Rules.keptByDropAll(dropSlotInfo(hovered), all))
+            return true; // swallow the key so vanilla does not drop it either
         for (Slot s : handler.getSlots()) {
-            if (handler.isIgnored(s) || handler.isCraftingOutput(s) || (s.container == inv) != playerSide || !s.isActive())
+            if (handler.isIgnored(s) || handler.isCraftingOutput(s) || (s.container == inv) != playerSide || !s.isActive()
+                    || Rules.keptByDropAll(dropSlotInfo(s), all))
                 continue;
             if (s == hovered) hoveredIndex = side.size();
             side.add(s);
@@ -258,6 +262,22 @@ public class Main {
                 handler.dropSlot(s);
         }
         return true;
+    }
+
+    private static Rules.DropSlot dropSlotInfo(Slot slot) {
+        ItemStack stack = slot.getItem();
+        boolean equipped = false;
+        // Compared by identity: creative's wrapped slots do not keep the inventory index.
+        for (EquipmentSlot equipment : EquipmentSlot.values()) {
+            if (equipment != EquipmentSlot.MAINHAND && !stack.isEmpty() && mc.player.getItemBySlot(equipment) == stack)
+                equipped = true;
+        }
+        return new Rules.DropSlot(slot.container == mc.player.getInventory(), equipped, isWindowButton(stack), slot.y);
+    }
+
+    private static boolean isWindowButton(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().contains(Rules.BACKPACK_UI_KEY);
     }
 
     /**
