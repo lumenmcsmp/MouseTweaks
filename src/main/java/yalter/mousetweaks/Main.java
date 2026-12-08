@@ -174,7 +174,9 @@ public class Main {
     private static boolean skipHotbarMove(Slot source) {
         var inv = mc.player.getInventory();
         ItemStack stack = source.getItem();
-        if (source.container == inv || stack.isEmpty() || handler.isCraftingOutput(source)
+        // A slot that refuses its own item is an output (stonecutter, anvil, smithing...): vanilla shift-click crafts the
+        // whole batch there, and a leftover could not be put back.
+        if (source.container == inv || stack.isEmpty() || handler.isCraftingOutput(source) || !source.mayPlace(stack)
                 || !source.mayPickup(mc.player) || !mc.player.containerMenu.getCarried().isEmpty())
             return false;
 
