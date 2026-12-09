@@ -1,5 +1,8 @@
 # Changelog (LumenMC fork)
 
+## 2.32.3
+- The options screen is translatable (English and Spanish).
+
 ## 2.32.2
 - Ctrl+Shift+Q never drops worn armor or the offhand, nor the buttons and tool row of LumenBackpacks windows.
 - "Shift-click skips the hotbar" only reacts to the user's own mouse clicks, so mods that shift-click by code (auto crafting) work again.

@@ -1,0 +1,23 @@
+{
+  "mousetweaks.options.title": "Opciones de Mouse Tweaks",
+  "mousetweaks.options.rmb": "Ajuste clic der.",
+  "mousetweaks.options.wheel": "Ajuste de rueda",
+  "mousetweaks.options.lmb_with": "Clic izq. con ítem",
+  "mousetweaks.options.lmb_without": "Clic izq. sin ítem",
+  "mousetweaks.options.search_order": "Orden de búsqueda de la rueda",
+  "mousetweaks.options.search_order.first_to_last": "Del primero al último",
+  "mousetweaks.options.search_order.last_to_first": "Del último al primero",
+  "mousetweaks.options.direction": "Dirección de la rueda",
+  "mousetweaks.options.direction.normal": "Abajo manda, arriba trae",
+  "mousetweaks.options.direction.inverted": "Arriba manda, abajo trae",
+  "mousetweaks.options.direction.position_aware": "Según la posición del inventario",
+  "mousetweaks.options.direction.position_aware_inverted": "Según la posición, invertido",
+  "mousetweaks.options.scaling": "Escala de la rueda",
+  "mousetweaks.options.scaling.proportional": "Varios pasos mueven varios ítems",
+  "mousetweaks.options.scaling.always_one": "Siempre un ítem (para macOS)",
+  "mousetweaks.options.shift_drag": "Shift-arrastre sin hotbar",
+  "mousetweaks.options.shift_click": "Shift-clic sin hotbar",
+  "mousetweaks.options.emeralds": "No tirar esmeraldas al comerciar",
+  "mousetweaks.options.debug": "Modo depuración",
+  "modmenu.descriptionTranslation.mousetweaks": "Mejora el manejo del inventario con funciones extra para los botones del mouse."
+}

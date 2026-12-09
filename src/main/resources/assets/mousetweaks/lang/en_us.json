@@ -1,0 +1,23 @@
+{
+  "mousetweaks.options.title": "Mouse Tweaks Options",
+  "mousetweaks.options.rmb": "RMB Tweak",
+  "mousetweaks.options.wheel": "Wheel Tweak",
+  "mousetweaks.options.lmb_with": "LMB Tweak With Item",
+  "mousetweaks.options.lmb_without": "LMB Tweak Without Item",
+  "mousetweaks.options.search_order": "Wheel Tweak Search Order",
+  "mousetweaks.options.search_order.first_to_last": "First to Last",
+  "mousetweaks.options.search_order.last_to_first": "Last to First",
+  "mousetweaks.options.direction": "Scroll Direction",
+  "mousetweaks.options.direction.normal": "Down to Push, Up to Pull",
+  "mousetweaks.options.direction.inverted": "Up to Push, Down to Pull",
+  "mousetweaks.options.direction.position_aware": "Inventory Position Aware",
+  "mousetweaks.options.direction.position_aware_inverted": "Inventory Position Aware, Inverted",
+  "mousetweaks.options.scaling": "Scroll Scaling",
+  "mousetweaks.options.scaling.proportional": "Multiple Wheel Clicks Move Multiple Items",
+  "mousetweaks.options.scaling.always_one": "Always Move One Item (macOS Compatibility)",
+  "mousetweaks.options.shift_drag": "Shift-Drag Skips Hotbar",
+  "mousetweaks.options.shift_click": "Shift-Click Skips Hotbar",
+  "mousetweaks.options.emeralds": "Block Dropping Emeralds In Trade Menu",
+  "mousetweaks.options.debug": "Debug Mode",
+  "modmenu.descriptionTranslation.mousetweaks": "A mod that enhances the inventory management by adding various additional functions to the usual mouse buttons."
+}
